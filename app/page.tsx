@@ -12,7 +12,7 @@ import {
   Camera, // Added Camera icon
   ArrowRight 
 } from 'lucide-react';
-import ContactModal from './components/ContactModel'; 
+import InquiryModal from './components/InquiryModel'; 
 
 interface ServiceData {
   title: string;
@@ -32,19 +32,19 @@ export default function Home() {
     {
       title: "Commercial & Branding",
       description: "High-contrast, bold imagery designed to elevate your brand identity and make your products stand out in a saturated market.",
-      price: "$250",
+      price: "$100",
       icon: <Briefcase className="h-10 w-10 text-purple-700 mb-6 group-hover:scale-110 group-hover:text-purple-500 transition-all duration-300" />
     },
     {
-      title: "Event Coverage",
+      title: "Event & Wedding Coverage",
       description: "Documenting weddings and family events with a focus on candid, unseen moments and authentic emotional storytelling.",
-      price: "$600",
+      price: "$250",
       icon: <Users className="h-10 w-10 text-purple-700 mb-6 group-hover:scale-110 group-hover:text-purple-500 transition-all duration-300" />
     },
     {
       title: "Creative Portraiture",
       description: "Stylized, striking portraits that capture raw individuality through expert lighting, deep shadows, and bold compositions.",
-      price: "$150",
+      price: "$75",
       icon: <Sparkles className="h-10 w-10 text-purple-700 mb-6 group-hover:scale-110 group-hover:text-purple-500 transition-all duration-300" />
     },
     // Added Minis service to match the Services page
@@ -67,7 +67,7 @@ export default function Home() {
           <div className="flex gap-6 text-sm font-medium tracking-wide">
             <a href="#portfolio" className="hover:text-purple-500 transition-colors">Portfolio</a>
             <Link href="/services" className="hover:text-purple-500 transition-colors">Services</Link>
-            <a href="#contact" className="hover:text-purple-500 transition-colors">Contact</a>
+            <button type="button" onClick={handleOpenModal} className="hover:text-purple-500 transition-colors cursor-pointer">Contact</button>
           </div>
         </div>
       </nav>
@@ -117,6 +117,7 @@ export default function Home() {
                     src="/wedding.png" 
                     alt="Weddings portfolio piece" 
                     fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500 grayscale opacity-80 group-hover:opacity-100"
                   />
                 ) : item === 'Family Events' ? (
@@ -124,6 +125,7 @@ export default function Home() {
                     src="/family.jpeg" 
                     alt="family portfolio piece" 
                     fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500 grayscale opacity-80 group-hover:opacity-100"
                   />
                 ) : item === 'Portraits' ? (
@@ -131,6 +133,7 @@ export default function Home() {
                     src="/port.jpeg" 
                     alt="portfolio piece" 
                     fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500 grayscale opacity-80 group-hover:opacity-100"
                   />
                 ) : (
@@ -203,12 +206,9 @@ export default function Home() {
         <p className="text-stone-400 mb-8 max-w-md mx-auto">Made by xDravynx</p>
       </footer>
 
-      {/* Modal Component (Kept for the footer contact button) */}
-      <ContactModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-        serviceName={null}
-      />
+      {isModalOpen && (
+        <InquiryModal initialService="General Inquiry" onClose={() => setIsModalOpen(false)} />
+      )}
     </main>
   );
 }

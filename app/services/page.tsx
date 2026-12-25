@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import InquiryModal from '../components/InquiryModel';
 import { 
   Briefcase, 
   Users, 
@@ -10,8 +11,7 @@ import {
   Camera, 
   Clock, 
   CheckCircle2, 
-  ArrowRight,
-  X
+  ArrowRight
 } from 'lucide-react';
 
 interface ServiceDetail {
@@ -32,7 +32,7 @@ const detailedServices: ServiceDetail[] = [
     title: "Commercial & Branding",
     tagline: "Elevate your visual identity.",
     description: "High-contrast, bold imagery designed to elevate your brand identity and make your products stand out in a saturated market. Perfect for look-books, product launches, and editorial campaigns.",
-    price: "Starting at $250",
+    price: "Starting at $100",
     duration: "Half Day (4 hours) or Full Day (8 hours)",
     deliverables: [
       "Pre-shoot brand consultation & mood board",
@@ -48,7 +48,7 @@ const detailedServices: ServiceDetail[] = [
     title: "Event & Wedding Coverage",
     tagline: "Authentic, candid storytelling.",
     description: "Documenting weddings, elopements, and intimate family events with a focus on candid, unseen moments and raw emotional storytelling. We capture the day as it naturally unfolds.",
-    price: "Starting at $600",
+    price: "Starting at $250",
     duration: "6 to 10 hours coverage",
     deliverables: [
       "Complimentary engagement session",
@@ -65,7 +65,7 @@ const detailedServices: ServiceDetail[] = [
     price: "Starting at $75",
     duration: "1 to 2 hours",
     deliverables: [
-      "Multiple wardrobe changes (2-3x) (3+ addition fees may apply)",
+      "Multiple wardrobe changes (2-3x) (3+ additional fees may apply)",
       "Studio or on-location lighting setup",
       "15 high-end retouched final images",
       "Style and posing guidance"
@@ -79,7 +79,7 @@ const detailedServices: ServiceDetail[] = [
     tagline: "Quick, impactful, and seasonal.",
     description: "Short and sweet sessions perfect for quick family updates, couples, or seasonal portraits. High energy, fast-paced, and beautifully curated at a pre-selected location.",
     price: "$25",
-    duration: "15 to 30 minutes",
+    duration: "30 minutes",
     deliverables: [
       "Pre-selected stylized location",
       "5 to 10 high-resolution edited images",
@@ -96,11 +96,20 @@ function TransformingImageGallery({ images }: { images: string[] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
+    if (images.length < 2) return;
     const interval = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
     }, 3500); // Changes image every 3.5 seconds
     return () => clearInterval(interval);
   }, [images.length]);
+
+  if (images.length === 0) {
+    return (
+      <div className="w-full md:w-1/2 aspect-square md:aspect-[4/5] bg-zinc-900 rounded-sm border border-zinc-800 flex items-center justify-center text-stone-500 text-sm">
+        Photos coming soon
+      </div>
+    );
+  }
 
   return (
     <div className="w-full md:w-1/2 aspect-square md:aspect-[4/5] bg-zinc-900 rounded-sm border border-zinc-800 relative overflow-hidden group shadow-2xl">
@@ -115,6 +124,7 @@ function TransformingImageGallery({ images }: { images: string[] }) {
             src={src} 
             alt="Service transformation stage" 
             fill
+            sizes="(min-width: 768px) 50vw, 100vw"
             className="object-cover"
           />
         </div>
@@ -251,72 +261,8 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Inline Contact Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-zinc-900 border border-zinc-800 w-full max-w-lg rounded-sm shadow-2xl relative animate-in fade-in zoom-in duration-200">
-            
-            <button 
-              onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 text-stone-400 hover:text-white transition-colors"
-            >
-              <X className="h-6 w-6" />
-            </button>
-
-            <div className="p-8">
-              <h3 className="text-2xl font-bold text-stone-100 mb-2">Start a Project</h3>
-              <p className="text-stone-400 mb-6 text-sm">Fill out the form below and I'll get back to you within 48 hours.</p>
-
-              <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-                <div>
-                  <label className="block text-sm font-medium text-stone-300 mb-1">Name</label>
-                  <input 
-                    type="text" 
-                    className="w-full bg-zinc-950 border border-zinc-700 rounded-sm px-4 py-2.5 text-stone-200 focus:outline-none focus:border-purple-600 focus:ring-1 focus:ring-purple-600 transition-colors"
-                    placeholder="Jane Doe"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-stone-300 mb-1">Email</label>
-                  <input 
-                    type="email" 
-                    className="w-full bg-zinc-950 border border-zinc-700 rounded-sm px-4 py-2.5 text-stone-200 focus:outline-none focus:border-purple-600 focus:ring-1 focus:ring-purple-600 transition-colors"
-                    placeholder="jane@example.com"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-stone-300 mb-1">Service of Interest</label>
-                  <select 
-                    value={selectedService}
-                    onChange={(e) => setSelectedService(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-700 rounded-sm px-4 py-2.5 text-stone-200 focus:outline-none focus:border-purple-600 focus:ring-1 focus:ring-purple-600 transition-colors appearance-none"
-                  >
-                    <option value="General Inquiry">General Inquiry</option>
-                    <option value="Commercial & Branding">Commercial & Branding</option>
-                    <option value="Event & Wedding Coverage">Event & Wedding Coverage</option>
-                    <option value="Creative Portraiture">Creative Portraiture</option>
-                    <option value="Minis">Minis</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-stone-300 mb-1">Project Details</label>
-                  <textarea 
-                    rows={4}
-                    className="w-full bg-zinc-950 border border-zinc-700 rounded-sm px-4 py-2.5 text-stone-200 focus:outline-none focus:border-purple-600 focus:ring-1 focus:ring-purple-600 transition-colors resize-none"
-                    placeholder="Tell me about your vision, timeline, and goals..."
-                  ></textarea>
-                </div>
-
-                <button className="w-full bg-purple-800 hover:bg-purple-700 text-stone-50 py-3 rounded-sm font-bold tracking-wide transition-colors mt-4">
-                  Send Inquiry
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
+        <InquiryModal initialService={selectedService} onClose={() => setIsModalOpen(false)} />
       )}
     </main>
   );
