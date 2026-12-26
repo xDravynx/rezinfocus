@@ -221,9 +221,9 @@ export default function ServicesPage() {
                 </div>
               </div>
 
-              <button 
+              <button type="button" 
                 onClick={() => handleBookNow(service.title)}
-                className="group flex items-center gap-2 bg-stone-100 hover:bg-stone-300 text-zinc-950 px-8 py-4 rounded-sm font-bold tracking-wide transition-all"
+                className="cursor-pointer group flex items-center gap-2 bg-stone-100 hover:bg-stone-300 text-zinc-950 px-8 py-4 rounded-sm font-bold tracking-wide transition-all"
               >
                 Inquire Now
                 <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />

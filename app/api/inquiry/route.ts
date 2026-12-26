@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 
 const SERVICES = [
   "General Inquiry",
@@ -88,11 +88,14 @@ export async function POST(req: Request) {
     );
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
+  const host = process.env.MAILTRAP_HOST;
+  const port = Number(process.env.MAILTRAP_PORT || 587);
+  const user = process.env.MAILTRAP_USER;
+  const pass = process.env.MAILTRAP_PASS;
   const to = process.env.INQUIRY_TO_EMAIL;
   const from = process.env.INQUIRY_FROM_EMAIL;
 
-  if (!apiKey || !to || !from) {
+  if (!host || !user || !pass || !to || !from) {
     console.error("Inquiry email env vars are missing.");
     return NextResponse.json(
       { error: "Email isn't configured yet." },
@@ -100,14 +103,19 @@ export async function POST(req: Request) {
     );
   }
 
-  const resend = new Resend(apiKey);
+  const transport = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user, pass },
+  });
   const safeSubject = sanitizeHeaderValue(
     `New inquiry: ${service} from ${name}`
   ).slice(0, 200);
 
-  const { error } = await resend.emails.send({
+  const message = {
     from,
-    to: [to],
+    to,
     replyTo: email,
     subject: safeSubject,
     text: [
@@ -127,10 +135,12 @@ export async function POST(req: Request) {
       <p><strong>Details:</strong></p>
       <p style="white-space:pre-wrap">${escapeHtml(details)}</p>
     `,
-  });
+  };
 
-  if (error) {
-    console.error("Resend SDK error:", error);
+  try {
+    await transport.sendMail(message);
+  } catch (error) {
+    console.error("Mailtrap SMTP error:", error);
     return NextResponse.json(
       { error: "Couldn't send your inquiry. Please try again." },
       { status: 502 }
